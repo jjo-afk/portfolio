@@ -491,6 +491,19 @@ tr:hover td{background:var(--bg3);}
   </div>
 </div>
 
+<!-- EDIT ACCOUNT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title" id="editModalTitle">계좌 수정</div>
+    <div class="modal-sub" id="editModalSub"></div>
+    <div id="editForm"></div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="document.getElementById('editModal').classList.remove('open')">취소</button>
+      <button class="btn-primary" onclick="submitEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============================================================
 // DATA
@@ -1059,24 +1072,156 @@ function submitAccount() {
 }
 
 function deleteAccount(id) {
-  if (!confirm('계좌를 삭제하면 해당 계좌의 종목도 삭제됩니다. 삭제하시겠습니까?')) return;
+  const acc = DB.accounts.find(a=>a.id===id);
+  if (!acc) return;
+  if (!confirm(`'${acc.name}' 계좌를 삭제하시겠습니까?\n\n해당 계좌의 보유 종목도 함께 삭제됩니다.`)) return;
+  if (!confirm(`정말 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) return;
   DB.accounts = DB.accounts.filter(a=>a.id!==id);
   DB.stocks = DB.stocks.filter(s=>s.accountId!==id);
   save();
   renderAll();
 }
 
+let _editId = null;
+
 function editAccount(id) {
   const acc = DB.accounts.find(a=>a.id===id);
   if (!acc) return;
-  const newBalance = prompt('잔고 (원):', acc.balance);
-  if (newBalance===null) return;
-  acc.balance = parseFloat(newBalance)||acc.balance;
-  if (acc.rate!==undefined) {
-    const newRate = prompt('금리 (%):', acc.rate);
-    if (newRate!==null) acc.rate = parseFloat(newRate)||acc.rate;
+  _editId = id;
+
+  document.getElementById('editModalTitle').textContent = acc.name + ' 수정';
+  document.getElementById('editModalSub').textContent = acc.broker + '증권 · ' + acc.type;
+
+  let html = `
+    <div class="form-group">
+      <label class="form-label">계좌명</label>
+      <input class="form-input" id="ed-name" value="${acc.name}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">잔고 (원)</label>
+      <input class="form-input" id="ed-balance" type="number" value="${acc.balance||0}" />
+    </div>`;
+
+  if (acc.type==='CMA' || acc.type==='CMA Note') {
+    html += `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">연금리 (%)</label>
+        <input class="form-input" id="ed-rate" type="number" step="0.01" value="${acc.rate||0}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모</label>
+        <input class="form-input" id="ed-note" value="${acc.note||''}" />
+      </div>
+    </div>`;
+    if (acc.type==='CMA Note') html += `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">만기일</label>
+        <input class="form-input" id="ed-maturity" type="date" value="${acc.maturityDate||''}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">자동연장</label>
+        <select class="form-select" id="ed-autorenew">
+          <option value="true" ${acc.autoRenew?'selected':''}>설정</option>
+          <option value="false" ${!acc.autoRenew?'selected':''}>미설정</option>
+        </select>
+      </div>
+    </div>`;
+  } else if (acc.type==='연금') {
+    html += `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">올해 납입액 (원)</label>
+        <input class="form-input" id="ed-contributed" type="number" value="${acc.contributed||0}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">연간 한도 (원)</label>
+        <input class="form-input" id="ed-limit" type="number" value="${acc.yearlyLimit||9000000}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">계좌 유형</label>
+      <select class="form-select" id="ed-note">
+        <option ${acc.note==='IRP'?'selected':''}>IRP</option>
+        <option ${acc.note==='연금저축펀드'?'selected':''}>연금저축펀드</option>
+        <option ${acc.note==='연금저축보험'?'selected':''}>연금저축보험</option>
+      </select>
+    </div>`;
+  } else if (acc.type==='ISA') {
+    html += `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">납입액 (원)</label>
+        <input class="form-input" id="ed-isaused" type="number" value="${acc.isaUsed||0}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">납입 한도 (원)</label>
+        <input class="form-input" id="ed-isalimit" type="number" value="${acc.isaLimit||20000000}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">만기일</label>
+        <input class="form-input" id="ed-maturity" type="date" value="${acc.maturityDate||''}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">유형</label>
+        <select class="form-select" id="ed-note">
+          <option ${acc.note==='중개형'?'selected':''}>중개형</option>
+          <option ${acc.note==='신탁형'?'selected':''}>신탁형</option>
+          <option ${acc.note==='일임형'?'selected':''}>일임형</option>
+        </select>
+      </div>
+    </div>`;
+  } else if (acc.type==='주식') {
+    html += `
+    <div class="form-group">
+      <label class="form-label">계좌 유형</label>
+      <select class="form-select" id="ed-note">
+        <option ${acc.note==='일반위탁'?'selected':''}>일반위탁</option>
+        <option ${acc.note==='연금저축'?'selected':''}>연금저축</option>
+        <option ${acc.note==='기타'?'selected':''}>기타</option>
+      </select>
+    </div>`;
   }
+
+  document.getElementById('editForm').innerHTML = html;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function submitEdit() {
+  const acc = DB.accounts.find(a=>a.id===_editId);
+  if (!acc) return;
+
+  const gv = id => { const el=document.getElementById(id); return el?el.value:null; };
+  const gn = id => { const v=parseFloat(gv(id)); return isNaN(v)?null:v; };
+
+  acc.name    = gv('ed-name') || acc.name;
+  acc.balance = gn('ed-balance') ?? acc.balance;
+
+  if (acc.type==='CMA'||acc.type==='CMA Note') {
+    acc.rate = gn('ed-rate') ?? acc.rate;
+    acc.note = gv('ed-note') || acc.note;
+    if (acc.type==='CMA Note') {
+      acc.maturityDate = gv('ed-maturity') || acc.maturityDate;
+      acc.autoRenew = gv('ed-autorenew')==='true';
+    }
+  } else if (acc.type==='연금') {
+    acc.contributed  = gn('ed-contributed') ?? acc.contributed;
+    acc.yearlyLimit  = gn('ed-limit') ?? acc.yearlyLimit;
+    acc.note = gv('ed-note') || acc.note;
+  } else if (acc.type==='ISA') {
+    acc.isaUsed      = gn('ed-isaused') ?? acc.isaUsed;
+    acc.isaLimit     = gn('ed-isalimit') ?? acc.isaLimit;
+    acc.maturityDate = gv('ed-maturity') || acc.maturityDate;
+    acc.note = gv('ed-note') || acc.note;
+  } else if (acc.type==='주식') {
+    acc.note = gv('ed-note') || acc.note;
+  }
+
   save();
+  document.getElementById('editModal').classList.remove('open');
   renderAll();
 }
 
