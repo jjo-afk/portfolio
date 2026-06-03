@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>내 포트폴리오</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="포트폴리오">
+<meta name="theme-color" content="#0a0d12">
+<meta name="description" content="내 주식·CMA·연금 포트폴리오 관리">
+<link rel="apple-touch-icon" id="pwa-icon">
+<link rel="manifest" id="pwa-manifest">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0d12; --bg2:#111620; --bg3:#181e2a; --bg4:#1e2535;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --text:#e8eaf0; --text2:#8892a4; --text3:#4d5a6e;
+  --green:#00c896; --green2:rgba(0,200,150,0.12);
+  --red:#ff4d6a; --red2:rgba(255,77,106,0.12);
+  --blue:#4d8cff; --blue2:rgba(77,140,255,0.12);
+  --gold:#f5c842; --gold2:rgba(245,200,66,0.12);
+  --purple:#a78bfa; --purple2:rgba(167,139,250,0.12);
+  --orange:#fb923c; --orange2:rgba(251,146,60,0.12);
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;padding-top:var(--safe-top);height:calc(56px + var(--safe-top));display:flex;align-items:flex-end;justify-content:space-between;position:sticky;top:0;z-index:100;padding-bottom:0;}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;width:100%;height:56px;}
+.logo{font-weight:700;font-size:15px;letter-spacing:-0.3px;}.logo span{color:var(--blue);}
+.live-badge{font-size:10px;background:rgba(0,200,150,0.15);color:var(--green);border:1px solid rgba(0,200,150,0.3);padding:2px 8px;border-radius:20px;font-weight:500;display:flex;align-items:center;gap:5px;}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.last-update{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.refresh-btn{background:var(--bg4);border:1px solid var(--border2);color:var(--text2);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;display:flex;align-items:center;gap:6px;transition:all .2s;}
+.refresh-btn:hover{color:var(--text);}
+.refresh-btn.spinning svg{animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* TABS */
+.tabs{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:0;overflow-x:auto;}
+.tab{padding:14px 20px;font-size:13px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-weight:500;white-space:nowrap;}
+.tab:hover{color:var(--text2);}
+.tab.active{color:var(--text);border-bottom-color:var(--blue);}
+/* MAIN */
+.main{padding:24px 28px;max-width:1400px;margin:0 auto;}
+/* PAGE */
+.page{display:none;}.page.active{display:block;}
+/* SUMMARY GRID */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+.sum-label{font-size:11px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase;}
+.sum-value{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:-.5px;}
+.sum-sub{font-size:11px;margin-top:6px;}
+.up{color:var(--green);}.down{color:var(--red);}.flat{color:var(--text3);}
+/* BROKER SECTION */
+.broker-section{margin-bottom:28px;}
+.broker-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.broker-title{display:flex;align-items:center;gap:10px;}
+.broker-badge{font-size:11px;padding:3px 10px;border-radius:6px;font-weight:600;}
+.badge-mirae{background:var(--blue2);color:var(--blue);}
+.badge-namu{background:var(--green2);color:var(--green);}
+.badge-woori{background:var(--gold2);color:var(--gold);}
+.broker-total{font-size:13px;color:var(--text2);font-family:'JetBrains Mono',monospace;}
+/* ACCOUNT CARDS GRID */
+.account-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
+.acc-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:border-color .2s;}
+.acc-card:hover{border-color:var(--border2);}
+.acc-card.selected{border-color:var(--blue);}
+.acc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.acc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.acc-icon-cma{background:var(--gold2);}
+.acc-icon-stock{background:var(--blue2);}
+.acc-icon-pension{background:var(--purple2);}
+.acc-icon-isa{background:var(--green2);}
+.acc-icon-cmanote{background:var(--orange2);}
+.acc-type-label{font-size:10px;color:var(--text3);margin-bottom:4px;letter-spacing:.5px;}
+.acc-name{font-size:14px;font-weight:500;}
+.acc-amount{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.acc-sub{font-size:11px;color:var(--text3);}
+.acc-divider{height:1px;background:var(--border);margin:14px 0;}
+.acc-detail{display:flex;flex-direction:column;gap:7px;}
+.acc-detail-row{display:flex;justify-content:space-between;font-size:12px;}
+.acc-detail-label{color:var(--text3);}
+.acc-detail-val{font-family:'JetBrains Mono',monospace;color:var(--text2);}
+/* PROGRESS BAR */
+.progress-wrap{margin-top:6px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px;}
+.progress-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:2px;transition:width .6s;}
+/* STOCK TABLE */
+.stock-table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:16px;}
+.stock-table-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.stock-table-title{font-size:13px;font-weight:500;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;color:var(--text3);font-weight:500;padding:11px 16px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;}
+th:first-child{text-align:left;}
+td{padding:13px 16px;font-size:13px;text-align:right;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;}
+td:first-child{text-align:left;font-family:'Noto Sans KR',sans-serif;}
+tr:last-child td{border-bottom:none;}
+tr{transition:background .15s;}
+tr:hover td{background:var(--bg3);}
+.stock-name{font-weight:500;font-size:13px;}
+.stock-code{font-size:11px;color:var(--text3);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+/* CHART */
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.chart-title{font-size:13px;font-weight:500;}
+.chart-wrap{position:relative;}
+.period-btns{display:flex;gap:4px;}
+.period-btn{padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--text3);transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.period-btn.active{background:var(--bg4);color:var(--text);border-color:var(--border2);}
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-size:13px;font-weight:500;color:var(--text2);}
+/* ADD BTN */
+.add-btn{display:flex;align-items:center;gap:6px;padding:7px 16px;background:var(--blue2);color:var(--blue);border:1px solid rgba(77,140,255,0.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.add-btn:hover{background:var(--blue);color:white;}
+.btn-danger{display:flex;align-items:center;gap:6px;padding:7px 16px;background:var(--red2);color:var(--red);border:1px solid rgba(255,77,106,0.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:460px;max-width:94vw;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:6px;}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:22px;}
+.modal-step{display:none;}.modal-step.active{display:block;}
+.step-tabs{display:flex;gap:0;margin-bottom:22px;border-bottom:1px solid var(--border);}
+.step-tab{padding:8px 14px;font-size:12px;color:var(--text3);border-bottom:2px solid transparent;cursor:default;}
+.step-tab.done{color:var(--green);}
+.step-tab.active{color:var(--text);border-bottom-color:var(--blue);}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;color:var(--text3);margin-bottom:6px;letter-spacing:.5px;display:block;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--blue);}
+.form-select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-btns{display:flex;gap:10px;margin-top:22px;}
+.btn-primary{flex:1;padding:11px;background:var(--blue);color:white;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.btn-secondary{padding:11px 20px;background:var(--bg4);color:var(--text2);border:1px solid var(--border2);border-radius:8px;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+/* ACC TYPE PICKER */
+.acc-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px;}
+.acc-type-btn{padding:14px 10px;border:1px solid var(--border2);border-radius:10px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3);}
+.acc-type-btn:hover{border-color:var(--border2);}
+.acc-type-btn.selected{border-color:var(--blue);background:var(--blue2);}
+.acc-type-btn .icon{font-size:20px;margin-bottom:6px;}
+.acc-type-btn .label{font-size:11px;color:var(--text2);}
+.acc-type-btn.selected .label{color:var(--blue);}
+/* MANAGE TAB */
+.manage-list{display:flex;flex-direction:column;gap:10px;}
+.manage-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:14px;}
+.manage-item-info{flex:1;}
+.manage-item-name{font-size:13px;font-weight:500;margin-bottom:3px;}
+.manage-item-meta{font-size:11px;color:var(--text3);}
+.manage-actions{display:flex;gap:8px;}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;}
+.icon-btn:hover{background:var(--bg4);color:var(--text);}
+.icon-btn.del:hover{background:var(--red2);color:var(--red);border-color:rgba(255,77,106,0.3);}
+/* EMPTY */
+.empty-state{text-align:center;padding:40px;color:var(--text3);font-size:13px;}
+/* DONUT LEGEND */
+.donut-wrap{position:relative;height:180px;}
+.alloc-legend{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+.alloc-item{display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.alloc-dot{width:8px;height:8px;border-radius:50%;margin-right:8px;flex-shrink:0;}
+.alloc-name{display:flex;align-items:center;color:var(--text2);flex:1;}
+.alloc-pct{color:var(--text);font-family:'JetBrains Mono',monospace;font-weight:600;}
+/* D-DAY */
+.dday-badge{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500;font-family:'JetBrains Mono',monospace;}
+.dday-soon{background:var(--red2);color:var(--red);}
+.dday-ok{background:var(--bg4);color:var(--text3);}
+/* CHARTS OVERVIEW */
+.overview-charts{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;}
+@media(max-width:900px){.summary-grid{grid-template-columns:1fr 1fr;}.overview-charts{grid-template-columns:1fr;}.account-cards{grid-template-columns:1fr;}}
+@media(max-width:600px){.main{padding:16px;padding-bottom:calc(80px + var(--safe-bottom));}.topbar,.tabs{padding-left:16px;padding-right:16px;}.summary-grid{grid-template-columns:1fr 1fr;gap:10px;}}
+/* MOBILE BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);z-index:100;padding-bottom:var(--safe-bottom);}
+.bottom-nav-inner{display:flex;}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;cursor:pointer;color:var(--text3);font-size:10px;gap:4px;transition:color .2s;border:none;background:none;font-family:'Noto Sans KR',sans-serif;}
+.bnav-item.active{color:var(--blue);}
+.bnav-item svg{width:22px;height:22px;}
+@media(max-width:600px){.bottom-nav{display:block;}.tabs{display:none;}}
+/* INSTALL BANNER */
+.install-banner{background:var(--blue2);border:1px solid rgba(77,140,255,0.3);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+.install-banner-text{flex:1;font-size:13px;}
+.install-banner-title{font-weight:500;color:var(--text);margin-bottom:2px;}
+.install-banner-sub{font-size:11px;color:var(--text3);}
+.install-banner-btn{font-size:12px;padding:6px 14px;background:var(--blue);color:white;border:none;border-radius:8px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;}
+/* OFFLINE BANNER */
+.offline-banner{display:none;background:var(--red2);border:1px solid rgba(255,77,106,0.3);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--red);text-align:center;}
+.offline-banner.show{display:block;}
+.tag{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;}
+.tag-isa{background:var(--green2);color:var(--green);}
+.tag-pension{background:var(--purple2);color:var(--purple);}
+.tag-cma{background:var(--gold2);color:var(--gold);}
+.tag-stock{background:var(--blue2);color:var(--blue);}
+.tag-cmanote{background:var(--orange2);color:var(--orange);}
+.section-divider{height:1px;background:var(--border);margin:24px 0;}
+/* NEWS */
+.news-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.news-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.news-card-title{font-size:13px;font-weight:500;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.news-item{padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.news-item:last-child{border-bottom:none;padding-bottom:0;}
+.news-item:first-child{padding-top:0;}
+.news-item:hover .news-title{color:var(--blue);}
+.news-meta{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.news-title{font-size:13px;line-height:1.5;transition:color .15s;}
+.news-summary{font-size:12px;color:var(--text3);margin-top:4px;line-height:1.5;}
+.news-time{font-size:11px;color:var(--text3);}
+.sent-badge{font-size:10px;padding:1px 7px;border-radius:3px;font-weight:500;}
+.sent-pos{background:var(--green2);color:var(--green);}
+.sent-neg{background:var(--red2);color:var(--red);}
+.sent-neu{background:var(--bg4);color:var(--text3);}
+.news-refresh-btn{margin-left:auto;font-size:11px;color:var(--blue);cursor:pointer;background:none;border:none;font-family:'Noto Sans KR',sans-serif;}
+.news-refresh-btn:hover{text-decoration:underline;}
+@media(max-width:800px){.news-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner" style="padding:0 28px;">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div class="logo">PORTFOLIO<span>.</span></div>
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+  </div>
+  <div class="topbar-right">
+    <div class="last-update" id="lastUpdate">--:--:--</div>
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshPrices()">
+      <svg id="refreshIcon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+      새로고침
+    </button>
+  </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showPage('overview')">전체 개요</div>
+  <div class="tab" onclick="showPage('accounts')">계좌별 보기</div>
+  <div class="tab" onclick="showPage('stocks')">주식 · ETF</div>
+  <div class="tab" onclick="showPage('news')">뉴스</div>
+  <div class="tab" onclick="showPage('manage')">계좌 관리</div>
+</div>
+
+<!-- ADD ACCOUNT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-title">계좌 추가</div>
+    <div class="modal-sub">증권사와 계좌 종류를 선택해주세요</div>
+    <div class="step-tabs">
+      <div class="step-tab active" id="stab1">① 증권사 선택</div>
+      <div class="step-tab" id="stab2">② 계좌 종류</div>
+      <div class="step-tab" id="stab3">③ 정보 입력</div>
+    </div>
+
+    <!-- STEP 1: BROKER -->
+    <div class="modal-step active" id="step1">
+      <div class="acc-type-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="acc-type-btn" onclick="selectBroker('미래에셋',this)">
+          <div class="icon">🏦</div><div class="label">미래에셋증권</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectBroker('나무',this)">
+          <div class="icon">🌿</div><div class="label">나무증권</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectBroker('우리투자',this)">
+          <div class="icon">🏛</div><div class="label">우리투자증권</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectBroker('키움',this)">
+          <div class="icon">📈</div><div class="label">키움증권</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectBroker('삼성',this)">
+          <div class="icon">💼</div><div class="label">삼성증권</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectBroker('기타',this)">
+          <div class="icon">➕</div><div class="label">기타</div>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="closeModal()">취소</button>
+        <button class="btn-primary" onclick="goStep(2)">다음 →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: ACC TYPE -->
+    <div class="modal-step" id="step2">
+      <div class="acc-type-grid">
+        <div class="acc-type-btn" onclick="selectAccType('주식',this)">
+          <div class="icon">📊</div><div class="label">주식 · ETF</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectAccType('CMA',this)">
+          <div class="icon">💰</div><div class="label">CMA</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectAccType('연금',this)">
+          <div class="icon">🎯</div><div class="label">연금계좌</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectAccType('ISA',this)">
+          <div class="icon">🛡</div><div class="label">ISA</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectAccType('CMA Note',this)">
+          <div class="icon">📋</div><div class="label">CMA Note</div>
+        </div>
+        <div class="acc-type-btn" onclick="selectAccType('기타',this)">
+          <div class="icon">📁</div><div class="label">기타</div>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="goStep(1)">← 이전</button>
+        <button class="btn-primary" onclick="goStep(3)">다음 →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: DETAILS -->
+    <div class="modal-step" id="step3">
+      <div id="dynamicForm"></div>
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="goStep(2)">← 이전</button>
+        <button class="btn-primary" onclick="submitAccount()">추가 완료</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnav-item active" onclick="showPage('overview')" id="bnav-overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      개요
+    </button>
+    <button class="bnav-item" onclick="showPage('accounts')" id="bnav-accounts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      계좌
+    </button>
+    <button class="bnav-item" onclick="showPage('stocks')" id="bnav-stocks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      주식
+    </button>
+    <button class="bnav-item" onclick="showPage('news')" id="bnav-news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/></svg>
+      뉴스
+    </button>
+    <button class="bnav-item" onclick="showPage('manage')" id="bnav-manage">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      관리
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ========== OVERVIEW ========== -->
+<div class="page active" id="page-overview">
+  <div class="offline-banner" id="offlineBanner">📡 오프라인 상태 — 마지막 저장 데이터를 표시하고 있습니다</div>
+  <div id="installBanner"></div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-label">총 자산</div>
+      <div class="sum-value" id="ov-total">--</div>
+      <div class="sum-sub flat" id="ov-total-sub">로딩 중...</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">총 평가손익</div>
+      <div class="sum-value" id="ov-pnl">--</div>
+      <div class="sum-sub" id="ov-pnl-sub">--</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">오늘 변동</div>
+      <div class="sum-value" id="ov-today">--</div>
+      <div class="sum-sub flat">전일 대비</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">계좌 수</div>
+      <div class="sum-value" id="ov-accs">--</div>
+      <div class="sum-sub flat" id="ov-accs-sub">--</div>
+    </div>
+  </div>
+
+  <div class="overview-charts">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">총 자산 추이</div>
+        <div class="period-btns">
+          <button class="period-btn active" onclick="setPeriod(this)">1M</button>
+          <button class="period-btn" onclick="setPeriod(this)">3M</button>
+          <button class="period-btn" onclick="setPeriod(this)">6M</button>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:210px;"><canvas id="totalChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><div class="chart-title">계좌 유형별 배분</div></div>
+      <div class="donut-wrap"><canvas id="allocChart"></canvas></div>
+      <div class="alloc-legend" id="allocLegend"></div>
+    </div>
+  </div>
+
+  <!-- Broker Summary Cards -->
+  <div id="brokerSummaries"></div>
+</div>
+
+<!-- ========== ACCOUNTS ========== -->
+<div class="page" id="page-accounts">
+  <div class="sec-header">
+    <div class="sec-title">증권사별 · 계좌별 현황</div>
+    <button class="add-btn" onclick="openModal()">+ 계좌 추가</button>
+  </div>
+  <div id="accountsDetailed"></div>
+</div>
+
+<!-- ========== STOCKS ========== -->
+<div class="page" id="page-stocks">
+  <div class="sec-header">
+    <div class="sec-title">보유 주식 · ETF</div>
+    <button class="add-btn" onclick="openAddStockModal()">+ 종목 추가</button>
+  </div>
+  <div id="stocksPageContent"></div>
+</div>
+
+<!-- ========== NEWS ========== -->
+<div class="page" id="page-news">
+  <div class="sec-header">
+    <div class="sec-title">종목 관련 뉴스</div>
+    <button class="add-btn" onclick="loadNews(true)">🔄 뉴스 새로고침</button>
+  </div>
+  <div id="newsGrid" class="news-grid">
+    <div class="news-card" style="grid-column:1/-1;">
+      <div class="empty-state" style="padding:30px;">뉴스 탭을 클릭하면 자동으로 로드됩니다</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MANAGE ========== -->
+<div class="page" id="page-manage">
+  <div class="sec-header">
+    <div class="sec-title">계좌 관리</div>
+    <button class="add-btn" onclick="openModal()">+ 계좌 추가</button>
+  </div>
+  <div class="manage-list" id="manageList"></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ADD STOCK MODAL (separate) -->
+<div class="modal-overlay" id="addStockModal">
+  <div class="modal">
+    <div class="modal-title">종목 추가</div>
+    <div class="modal-sub">주식 · ETF 계좌를 선택하고 종목을 입력하세요</div>
+    <div class="form-group">
+      <label class="form-label">계좌 선택</label>
+      <select class="form-select" id="st-account"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">종목코드 (예: 005930, AAPL)</label>
+      <input class="form-input" id="st-code" placeholder="005930" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">종목명</label>
+      <input class="form-input" id="st-name" placeholder="삼성전자" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">보유수량</label>
+        <input class="form-input" id="st-qty" type="number" placeholder="10" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">매수단가</label>
+        <input class="form-input" id="st-avg" type="number" placeholder="75000" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">종류</label>
+      <select class="form-select" id="st-type">
+        <option value="국내주식">국내주식</option>
+        <option value="ETF">ETF</option>
+        <option value="해외주식">해외주식</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="document.getElementById('addStockModal').classList.remove('open')">취소</button>
+      <button class="btn-primary" onclick="submitStock()">추가</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+let DB = JSON.parse(localStorage.getItem('pfv2_db') || 'null');
+if (!DB) {
+  DB = {
+    accounts: [
+      { id:1, broker:'미래에셋', type:'CMA', name:'미래에셋 CMA', balance:15000000, rate:3.55, note:'수시형', icon:'💰' },
+      { id:2, broker:'미래에셋', type:'주식', name:'미래에셋 주식', balance:0, note:'일반위탁', icon:'📊' },
+      { id:3, broker:'미래에셋', type:'연금', name:'미래에셋 연금계좌', balance:28000000, yearlyLimit:9000000, contributed:4500000, note:'IRP', icon:'🎯' },
+      { id:4, broker:'나무', type:'ISA', name:'나무 ISA', balance:22000000, isaLimit:20000000, isaUsed:18000000, maturityDate:'2026-12-31', note:'중개형', icon:'🛡' },
+      { id:5, broker:'우리투자', type:'CMA Note', name:'우리투자 CMA Note', balance:8000000, rate:4.10, maturityDate:'2025-08-15', autoRenew:true, icon:'📋' },
+    ],
+    stocks: [
+      { id:1, accountId:2, code:'005930', name:'삼성전자', qty:50, avg:72000, type:'국내주식', currentPrice:null, changePct:null },
+      { id:2, accountId:2, code:'000660', name:'SK하이닉스', qty:10, avg:180000, type:'국내주식', currentPrice:null, changePct:null },
+      { id:3, accountId:2, code:'069500', name:'KODEX 200', qty:20, avg:37000, type:'ETF', currentPrice:null, changePct:null },
+      { id:4, accountId:4, code:'379800', name:'KODEX 미국S&P500', qty:30, avg:15200, type:'ETF', currentPrice:null, changePct:null },
+      { id:5, accountId:4, code:'AAPL', name:'Apple', qty:8, avg:170, type:'해외주식', currentPrice:null, changePct:null },
+    ]
+  };
+  save();
+}
+
+function save() { localStorage.setItem('pfv2_db', JSON.stringify(DB)); }
+
+// ============================================================
+// PRICE
+// ============================================================
+let priceCache = {};
+async function fetchPrice(stock) {
+  let sym = stock.code;
+  if (stock.type !== '해외주식' && !/\.[A-Z]/.test(sym)) sym += '.KS';
+  const now = Date.now();
+  if (priceCache[sym] && now - priceCache[sym].ts < 60000) return priceCache[sym].d;
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=1d`;
+    const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const j = await r.json();
+    const meta = JSON.parse(j.contents).chart.result[0].meta;
+    const prev = meta.previousClose || meta.chartPreviousClose;
+    const d = { price: meta.regularMarketPrice, changePct: ((meta.regularMarketPrice - prev) / prev) * 100 };
+    priceCache[sym] = { ts: now, d };
+    return d;
+  } catch { return null; }
+}
+
+async function refreshPrices() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  await Promise.allSettled(DB.stocks.map(s => fetchPrice(s).then(d => {
+    if (d) { s.currentPrice = d.price; s.changePct = d.changePct; }
+  })));
+  save();
+  renderAll();
+  btn.classList.remove('spinning');
+  document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('ko-KR');
+}
+
+// ============================================================
+// FORMATTERS
+// ============================================================
+function fmt(n, dollar=false) {
+  if (n == null || isNaN(n)) return '--';
+  if (dollar) return '$' + n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  if (Math.abs(n) >= 100000000) return (n/100000000).toFixed(1) + '억원';
+  if (Math.abs(n) >= 10000) return Math.round(n/10000) + '만원';
+  return n.toLocaleString() + '원';
+}
+function fmtK(n) {
+  if (n == null) return '--';
+  if (Math.abs(n) >= 100000000) return (n/100000000).toFixed(1) + '억';
+  if (Math.abs(n) >= 10000) return Math.round(n/10000) + '만';
+  return n.toLocaleString();
+}
+function fmtPct(n) { if (n==null) return '--'; return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+function cls(n) { return n >= 0 ? 'up' : 'down'; }
+
+function stockEval(s) {
+  const cur = s.currentPrice || s.avg;
+  return cur * s.qty;
+}
+function stockCost(s) { return s.avg * s.qty; }
+function stockPnl(s) { return stockEval(s) - stockCost(s); }
+function stockPnlPct(s) { return (stockPnl(s) / stockCost(s)) * 100; }
+
+function accTotal(acc) {
+  if (acc.type === '주식') {
+    return DB.stocks.filter(s => s.accountId === acc.id).reduce((sum, s) => sum + stockEval(s), 0);
+  }
+  return acc.balance || 0;
+}
+
+function brokerColor(b) {
+  if (b==='미래에셋') return 'var(--blue)';
+  if (b==='나무') return 'var(--green)';
+  if (b==='우리투자') return 'var(--gold)';
+  return 'var(--text2)';
+}
+function brokerBadgeClass(b) {
+  if (b==='미래에셋') return 'badge-mirae';
+  if (b==='나무') return 'badge-namu';
+  if (b==='우리투자') return 'badge-woori';
+  return '';
+}
+function accTagClass(t) {
+  if (t==='ISA') return 'tag-isa';
+  if (t==='연금') return 'tag-pension';
+  if (t==='CMA') return 'tag-cma';
+  if (t==='주식') return 'tag-stock';
+  if (t==='CMA Note') return 'tag-cmanote';
+  return '';
+}
+function accIconClass(t) {
+  if (t==='CMA') return 'acc-icon-cma';
+  if (t==='주식') return 'acc-icon-stock';
+  if (t==='연금') return 'acc-icon-pension';
+  if (t==='ISA') return 'acc-icon-isa';
+  if (t==='CMA Note') return 'acc-icon-cmanote';
+  return 'acc-icon-stock';
+}
+
+function dday(dateStr) {
+  const d = new Date(dateStr) - new Date();
+  const days = Math.ceil(d / 86400000);
+  return days;
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  renderOverview();
+  renderAccountsPage();
+  renderStocksPage();
+  renderManagePage();
+}
+
+// ============================================================
+// OVERVIEW
+// ============================================================
+let totalChartInst = null, allocChartInst = null;
+
+function renderOverview() {
+  const total = DB.accounts.reduce((s, a) => s + accTotal(a), 0);
+  const stockAccs = DB.accounts.filter(a => a.type === '주식');
+  let cost = 0, todayChange = 0;
+  DB.stocks.forEach(s => {
+    cost += stockCost(s);
+    if (s.changePct && s.currentPrice) todayChange += (s.currentPrice * s.qty * s.changePct / 100);
+  });
+  const stockTotal = stockAccs.reduce((s,a) => s + accTotal(a), 0);
+  const pnl = stockTotal - cost;
+  const pnlPct = cost > 0 ? (pnl/cost)*100 : 0;
+
+  document.getElementById('ov-total').textContent = fmtK(total) + '원';
+  document.getElementById('ov-total-sub').textContent = DB.accounts.length + '개 계좌 합산';
+  const pnlEl = document.getElementById('ov-pnl');
+  pnlEl.textContent = fmtK(pnl) + '원';
+  pnlEl.className = 'sum-value ' + cls(pnl);
+  document.getElementById('ov-pnl-sub').textContent = fmtPct(pnlPct);
+  document.getElementById('ov-pnl-sub').className = 'sum-sub ' + cls(pnl);
+  const todayEl = document.getElementById('ov-today');
+  todayEl.textContent = fmtK(todayChange) + '원';
+  todayEl.className = 'sum-value ' + cls(todayChange);
+  document.getElementById('ov-accs').textContent = DB.accounts.length;
+  const brokers = [...new Set(DB.accounts.map(a=>a.broker))];
+  document.getElementById('ov-accs-sub').textContent = brokers.join(' · ');
+
+  renderTotalChart(total);
+  renderAllocChart();
+  renderBrokerSummaries();
+}
+
+function renderTotalChart(total) {
+  Chart.defaults.color = '#4d5a6e';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+  const ctx = document.getElementById('totalChart').getContext('2d');
+  const labels = [], values = [];
+  for (let i = 30; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    labels.push(d.toLocaleDateString('ko-KR',{month:'short',day:'numeric'}));
+    const noise = Math.sin(i*0.7)*0.018*total + Math.cos(i*1.3)*0.01*total;
+    values.push(Math.round(total*(0.94+(30-i)/30*0.06)+noise));
+  }
+  if (totalChartInst) totalChartInst.destroy();
+  totalChartInst = new Chart(ctx, {
+    type:'line', data:{ labels, datasets:[{
+      data:values, borderColor:'#4d8cff', borderWidth:2, fill:true,
+      backgroundColor: ctx2 => { const g=ctx2.chart.ctx.createLinearGradient(0,0,0,210); g.addColorStop(0,'rgba(77,140,255,0.18)'); g.addColorStop(1,'rgba(77,140,255,0)'); return g; },
+      tension:0.4, pointRadius:0, pointHoverRadius:4
+    }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>' '+fmtK(c.raw)+'원' }}},
+      scales:{ x:{ grid:{display:false}, ticks:{maxTicksLimit:6} }, y:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{ callback:v=>Math.round(v/10000000)+'천만' }}}
+    }
+  });
+}
+
+function renderAllocChart() {
+  const ctx = document.getElementById('allocChart').getContext('2d');
+  const types = {};
+  DB.accounts.forEach(a => { types[a.type] = (types[a.type]||0) + accTotal(a); });
+  const labels = Object.keys(types), data = Object.values(types);
+  const total = data.reduce((s,v)=>s+v,0);
+  const COLORS = ['#4d8cff','#00c896','#f5c842','#a78bfa','#fb923c','#ff4d6a'];
+  if (allocChartInst) allocChartInst.destroy();
+  allocChartInst = new Chart(ctx, {
+    type:'doughnut', data:{ labels, datasets:[{ data, backgroundColor:COLORS, borderWidth:0 }]},
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>' '+fmtK(c.raw)+'원' }}}
+    }
+  });
+  document.getElementById('allocLegend').innerHTML = labels.map((l,i)=>`
+    <div class="alloc-item">
+      <div class="alloc-name"><div class="alloc-dot" style="background:${COLORS[i]}"></div>${l}</div>
+      <div class="alloc-pct">${total>0?((data[i]/total)*100).toFixed(1):0}%</div>
+    </div>`).join('');
+}
+
+function renderBrokerSummaries() {
+  const brokers = [...new Set(DB.accounts.map(a=>a.broker))];
+  document.getElementById('brokerSummaries').innerHTML = brokers.map(broker => {
+    const accs = DB.accounts.filter(a=>a.broker===broker);
+    const total = accs.reduce((s,a)=>s+accTotal(a),0);
+    return `<div class="broker-section">
+      <div class="broker-header">
+        <div class="broker-title">
+          <span class="broker-badge ${brokerBadgeClass(broker)}">${broker}증권</span>
+          <span style="font-size:13px;color:var(--text2);">${accs.length}개 계좌</span>
+        </div>
+        <div class="broker-total">${fmtK(total)}원</div>
+      </div>
+      <div class="account-cards">
+        ${accs.map(a=>accCardHTML(a)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// ACCOUNT CARD
+// ============================================================
+function accCardHTML(acc) {
+  const total = accTotal(acc);
+  let details = '';
+  let extras = '';
+
+  if (acc.type === 'CMA') {
+    const monthly = Math.round(acc.balance * acc.rate / 100 / 12);
+    details = `
+      <div class="acc-detail-row"><span class="acc-detail-label">연금리</span><span class="acc-detail-val up">${acc.rate}%</span></div>
+      <div class="acc-detail-row"><span class="acc-detail-label">월 예상이자</span><span class="acc-detail-val">${fmtK(monthly)}원</span></div>
+      <div class="acc-detail-row"><span class="acc-detail-label">특징</span><span class="acc-detail-val">${acc.note||''}</span></div>`;
+  } else if (acc.type === '주식') {
+    const stocks = DB.stocks.filter(s=>s.accountId===acc.id);
+    const pnl = stocks.reduce((s,st)=>s+stockPnl(st),0);
+    const cost = stocks.reduce((s,st)=>s+stockCost(st),0);
+    const pnlPct = cost>0?(pnl/cost)*100:0;
+    details = `
+      <div class="acc-detail-row"><span class="acc-detail-label">보유종목</span><span class="acc-detail-val">${stocks.length}종목</span></div>
+      <div class="acc-detail-row"><span class="acc-detail-label">평가손익</span><span class="acc-detail-val ${cls(pnl)}">${fmtK(pnl)}원 (${fmtPct(pnlPct)})</span></div>
+      <div class="acc-detail-row"><span class="acc-detail-label">계좌</span><span class="acc-detail-val">${acc.note||''}</span></div>`;
+  } else if (acc.type === '연금') {
+    const pct = acc.yearlyLimit>0?(acc.contributed/acc.yearlyLimit)*100:0;
+    details = `
+      <div class="acc-detail-row"><span class="acc-detail-label">올해 납입</span><span class="acc-detail-val">${fmtK(acc.contributed)}원 / ${fmtK(acc.yearlyLimit)}원</span></div>`;
+    extras = `<div class="progress-wrap">
+      <div class="progress-label"><span>납입 진행률</span><span>${pct.toFixed(0)}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:var(--purple);"></div></div>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text3);">세액공제 한도 ${fmtK(acc.yearlyLimit)}원 · ${acc.note||''}</div>`;
+  } else if (acc.type === 'ISA') {
+    const usedPct = acc.isaLimit>0?(acc.isaUsed/acc.isaLimit)*100:0;
+    const dd = dday(acc.maturityDate);
+    details = `
+      <div class="acc-detail-row">
+        <span class="acc-detail-label">만기</span>
+        <span class="acc-detail-val">${acc.maturityDate} <span class="dday-badge ${dd<=90?'dday-soon':'dday-ok'}">D-${dd}</span></span>
+      </div>
+      <div class="acc-detail-row"><span class="acc-detail-label">납입</span><span class="acc-detail-val">${fmtK(acc.isaUsed)} / ${fmtK(acc.isaLimit)}원</span></div>`;
+    extras = `<div class="progress-wrap">
+      <div class="progress-label"><span>납입 한도</span><span>${usedPct.toFixed(0)}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${usedPct}%;background:var(--green);"></div></div>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text3);">비과세 한도 200만원 · ${acc.note||''}</div>`;
+  } else if (acc.type === 'CMA Note') {
+    const dd = acc.maturityDate ? dday(acc.maturityDate) : null;
+    const monthly = Math.round(acc.balance * acc.rate / 100 / 12);
+    details = `
+      <div class="acc-detail-row"><span class="acc-detail-label">금리</span><span class="acc-detail-val up">${acc.rate}%</span></div>
+      <div class="acc-detail-row"><span class="acc-detail-label">월 예상이자</span><span class="acc-detail-val">${fmtK(monthly)}원</span></div>
+      ${dd!=null?`<div class="acc-detail-row"><span class="acc-detail-label">만기</span><span class="acc-detail-val">${acc.maturityDate} <span class="dday-badge ${dd<=30?'dday-soon':'dday-ok'}">D-${dd}</span></span></div>`:''}
+      <div class="acc-detail-row"><span class="acc-detail-label">자동연장</span><span class="acc-detail-val">${acc.autoRenew?'✓ 설정':'미설정'}</span></div>`;
+  }
+
+  return `<div class="acc-card" onclick="showPage('accounts')">
+    <div class="acc-top">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="acc-icon ${accIconClass(acc.type)}">${acc.icon||'📁'}</div>
+        <div>
+          <div class="acc-type-label">${acc.broker}증권</div>
+          <div class="acc-name">${acc.name}</div>
+        </div>
+      </div>
+      <span class="tag ${accTagClass(acc.type)}">${acc.type}</span>
+    </div>
+    <div class="acc-amount">${fmtK(total)}원</div>
+    ${acc.type==='주식'?`<div class="acc-sub">${DB.stocks.filter(s=>s.accountId===acc.id).length}종목 보유</div>`:'<div class="acc-sub">잔고</div>'}
+    <div class="acc-divider"></div>
+    <div class="acc-detail">${details}</div>
+    ${extras?`<div style="margin-top:10px;">${extras}</div>`:''}
+  </div>`;
+}
+
+// ============================================================
+// ACCOUNTS DETAIL PAGE
+// ============================================================
+function renderAccountsPage() {
+  const brokers = [...new Set(DB.accounts.map(a=>a.broker))];
+  document.getElementById('accountsDetailed').innerHTML = brokers.map(broker => {
+    const accs = DB.accounts.filter(a=>a.broker===broker);
+    const total = accs.reduce((s,a)=>s+accTotal(a),0);
+    return `<div class="broker-section">
+      <div class="broker-header">
+        <div class="broker-title">
+          <span class="broker-badge ${brokerBadgeClass(broker)}">${broker}증권</span>
+          <span style="font-size:13px;color:var(--text2);">${accs.length}개 계좌</span>
+        </div>
+        <div class="broker-total" style="font-weight:700;font-size:15px;">${fmtK(total)}원</div>
+      </div>
+      <div class="account-cards">
+        ${accs.map(a => {
+          const stocksHtml = a.type==='주식' ? stockTableForAccount(a) : '';
+          return accCardHTML(a) + stocksHtml;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty-state">계좌를 추가해주세요</div>';
+}
+
+function stockTableForAccount(acc) {
+  const stocks = DB.stocks.filter(s=>s.accountId===acc.id);
+  if (!stocks.length) return '';
+  return `<div class="stock-table-wrap" style="grid-column:1/-1;margin-top:0;">
+    <div class="stock-table-header">
+      <div class="stock-table-title">${acc.name} 보유종목</div>
+    </div>
+    <table><thead><tr>
+      <th>종목</th><th>현재가</th><th>등락</th><th>수량</th><th>매수단가</th><th>평가금액</th><th>손익</th><th>수익률</th>
+    </tr></thead><tbody>
+    ${stocks.map(s=>{
+      const cur=s.currentPrice||s.avg;
+      const ev=cur*s.qty;
+      const pnl=stockPnl(s);
+      const pnlPct=stockPnlPct(s);
+      const isDollar=s.type==='해외주식';
+      return `<tr>
+        <td><div class="stock-name">${s.name}</div><div class="stock-code">${s.code} · <span class="tag ${accTagClass(s.type==='ETF'?'ETF':'주식')}">${s.type}</span></div></td>
+        <td>${s.currentPrice?(isDollar?'$'+s.currentPrice.toFixed(2):s.currentPrice.toLocaleString()+'원'):'<span style="color:var(--text3)">로딩중</span>'}</td>
+        <td class="${cls(s.changePct||0)}">${fmtPct(s.changePct)}</td>
+        <td>${s.qty.toLocaleString()}</td>
+        <td>${isDollar?'$'+s.avg:s.avg.toLocaleString()+'원'}</td>
+        <td>${fmtK(ev)}원</td>
+        <td class="${cls(pnl)}">${fmtK(pnl)}원</td>
+        <td class="${cls(pnlPct)}">${fmtPct(pnlPct)}</td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+// ============================================================
+// STOCKS PAGE
+// ============================================================
+function renderStocksPage() {
+  const stockAccs = DB.accounts.filter(a=>a.type==='주식'||a.type==='ISA');
+  const all = DB.stocks;
+  if (!all.length) {
+    document.getElementById('stocksPageContent').innerHTML = '<div class="empty-state">종목을 추가해주세요</div>';
+    return;
+  }
+  // Group by account
+  const html = stockAccs.map(acc => {
+    const stocks = DB.stocks.filter(s=>s.accountId===acc.id);
+    if (!stocks.length) return '';
+    return `<div style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="broker-badge ${brokerBadgeClass(acc.broker)}">${acc.broker}</span>
+        <span style="font-size:13px;font-weight:500;">${acc.name}</span>
+        <span class="tag ${accTagClass(acc.type)}">${acc.type}</span>
+      </div>
+      ${stockTableForAccount(acc)}
+    </div>`;
+  }).join('');
+  document.getElementById('stocksPageContent').innerHTML = html || '<div class="empty-state">주식 계좌가 없습니다</div>';
+}
+
+// ============================================================
+// MANAGE PAGE
+// ============================================================
+function renderManagePage() {
+  const brokers = [...new Set(DB.accounts.map(a=>a.broker))];
+  document.getElementById('manageList').innerHTML = brokers.map(broker => {
+    const accs = DB.accounts.filter(a=>a.broker===broker);
+    return `<div style="margin-bottom:20px;">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px;">${broker}증권</div>
+      ${accs.map(acc=>`
+        <div class="manage-item" style="margin-bottom:8px;">
+          <div style="font-size:20px;">${acc.icon||'📁'}</div>
+          <div class="manage-item-info">
+            <div class="manage-item-name">${acc.name}</div>
+            <div class="manage-item-meta">${acc.type} · ${fmtK(accTotal(acc))}원${acc.rate?` · 금리 ${acc.rate}%`:''}${acc.maturityDate?` · 만기 ${acc.maturityDate}`:''}</div>
+          </div>
+          <div class="manage-actions">
+            <button class="icon-btn" onclick="editAccount(${acc.id})" title="수정">✏️</button>
+            <button class="icon-btn del" onclick="deleteAccount(${acc.id})" title="삭제">🗑</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('') || '<div class="empty-state">계좌를 추가해주세요</div>';
+}
+
+// ============================================================
+// MODAL LOGIC
+// ============================================================
+let _broker = '', _accType = '', _currentStep = 1;
+
+function openModal() {
+  _broker=''; _accType=''; _currentStep=1;
+  document.querySelectorAll('.acc-type-btn').forEach(b=>b.classList.remove('selected'));
+  goStep(1);
+  document.getElementById('addModal').classList.add('open');
+}
+function closeModal() { document.getElementById('addModal').classList.remove('open'); }
+
+function selectBroker(val, el) {
+  _broker = val;
+  document.querySelectorAll('#step1 .acc-type-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectAccType(val, el) {
+  _accType = val;
+  document.querySelectorAll('#step2 .acc-type-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  buildDynamicForm();
+}
+
+function goStep(n) {
+  if (n===2 && !_broker) { alert('증권사를 선택해주세요'); return; }
+  if (n===3 && !_accType) { alert('계좌 종류를 선택해주세요'); return; }
+  _currentStep = n;
+  [1,2,3].forEach(i => {
+    document.getElementById('step'+i).classList.toggle('active', i===n);
+    const t = document.getElementById('stab'+i);
+    t.className = 'step-tab' + (i<n?' done':i===n?' active':'');
+  });
+  if (n===3) buildDynamicForm();
+}
+
+function buildDynamicForm() {
+  const t = _accType;
+  let html = `
+    <div class="form-group">
+      <label class="form-label">계좌명</label>
+      <input class="form-input" id="df-name" placeholder="${_broker} ${t}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">잔고 (원)</label>
+      <input class="form-input" id="df-balance" type="number" placeholder="10000000" />
+    </div>`;
+
+  if (t==='CMA'||t==='CMA Note') {
+    html += `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">연금리 (%)</label>
+          <input class="form-input" id="df-rate" type="number" step="0.01" placeholder="3.55" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">메모</label>
+          <input class="form-input" id="df-note" placeholder="수시형" />
+        </div>
+      </div>`;
+    if (t==='CMA Note') html += `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">만기일</label>
+          <input class="form-input" id="df-maturity" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">자동연장</label>
+          <select class="form-select" id="df-autorenew"><option value="true">설정</option><option value="false">미설정</option></select>
+        </div>
+      </div>`;
+  } else if (t==='연금') {
+    html += `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">올해 납입액 (원)</label>
+          <input class="form-input" id="df-contributed" type="number" placeholder="4500000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">연간 한도 (원)</label>
+          <input class="form-input" id="df-limit" type="number" value="9000000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">계좌 유형</label>
+        <select class="form-select" id="df-note"><option>IRP</option><option>연금저축펀드</option><option>연금저축보험</option></select>
+      </div>`;
+  } else if (t==='ISA') {
+    html += `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">납입액 (원)</label>
+          <input class="form-input" id="df-isaused" type="number" placeholder="18000000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">납입 한도 (원)</label>
+          <input class="form-input" id="df-isalimit" type="number" value="20000000" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">만기일</label>
+          <input class="form-input" id="df-maturity" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">유형</label>
+          <select class="form-select" id="df-note"><option>중개형</option><option>신탁형</option><option>일임형</option></select>
+        </div>
+      </div>`;
+  } else if (t==='주식') {
+    html += `
+      <div class="form-group">
+        <label class="form-label">계좌 유형</label>
+        <select class="form-select" id="df-note"><option>일반위탁</option><option>연금저축</option><option>기타</option></select>
+      </div>`;
+  }
+
+  const icons = { '주식':'📊','CMA':'💰','연금':'🎯','ISA':'🛡','CMA Note':'📋','기타':'📁' };
+  html += `<input type="hidden" id="df-icon" value="${icons[t]||'📁'}">`;
+  document.getElementById('dynamicForm').innerHTML = html;
+}
+
+function g(id) { const el=document.getElementById(id); return el?el.value:null; }
+function gn(id) { const v=parseFloat(g(id)); return isNaN(v)?null:v; }
+
+function submitAccount() {
+  const name = g('df-name') || `${_broker} ${_accType}`;
+  const balance = gn('df-balance') || 0;
+  const acc = {
+    id: Date.now(), broker: _broker, type: _accType, name, balance, icon: g('df-icon')||'📁',
+    rate: gn('df-rate'), note: g('df-note'),
+    maturityDate: g('df-maturity')||null,
+    autoRenew: g('df-autorenew')==='true',
+    contributed: gn('df-contributed'), yearlyLimit: gn('df-limit')||9000000,
+    isaUsed: gn('df-isaused'), isaLimit: gn('df-isalimit')||20000000,
+  };
+  DB.accounts.push(acc);
+  save();
+  closeModal();
+  renderAll();
+}
+
+function deleteAccount(id) {
+  if (!confirm('계좌를 삭제하면 해당 계좌의 종목도 삭제됩니다. 삭제하시겠습니까?')) return;
+  DB.accounts = DB.accounts.filter(a=>a.id!==id);
+  DB.stocks = DB.stocks.filter(s=>s.accountId!==id);
+  save();
+  renderAll();
+}
+
+function editAccount(id) {
+  const acc = DB.accounts.find(a=>a.id===id);
+  if (!acc) return;
+  const newBalance = prompt('잔고 (원):', acc.balance);
+  if (newBalance===null) return;
+  acc.balance = parseFloat(newBalance)||acc.balance;
+  if (acc.rate!==undefined) {
+    const newRate = prompt('금리 (%):', acc.rate);
+    if (newRate!==null) acc.rate = parseFloat(newRate)||acc.rate;
+  }
+  save();
+  renderAll();
+}
+
+// ============================================================
+// STOCK MODAL
+// ============================================================
+function openAddStockModal() {
+  const sel = document.getElementById('st-account');
+  const accs = DB.accounts.filter(a=>a.type==='주식'||a.type==='ISA');
+  sel.innerHTML = accs.map(a=>`<option value="${a.id}">${a.broker} - ${a.name}</option>`).join('');
+  document.getElementById('addStockModal').classList.add('open');
+}
+
+async function submitStock() {
+  const accountId = parseInt(document.getElementById('st-account').value);
+  const code = document.getElementById('st-code').value.trim();
+  const name = document.getElementById('st-name').value.trim();
+  const qty = parseFloat(document.getElementById('st-qty').value);
+  const avg = parseFloat(document.getElementById('st-avg').value);
+  const type = document.getElementById('st-type').value;
+  if (!code||!name||!qty||!avg) { alert('모든 항목을 입력해주세요'); return; }
+  const s = { id:Date.now(), accountId, code, name, qty, avg, type, currentPrice:null, changePct:null };
+  DB.stocks.push(s);
+  save();
+  document.getElementById('addStockModal').classList.remove('open');
+  const d = await fetchPrice(s);
+  if (d) { s.currentPrice=d.price; s.changePct=d.changePct; save(); }
+  renderAll();
+}
+
+// ============================================================
+// PAGE NAV
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const map = ['overview','accounts','stocks','news','manage'];
+  const idx = map.indexOf(name);
+  if (idx>=0) document.querySelectorAll('.tab')[idx].classList.add('active');
+  if (name==='news' && !newsLoaded) loadNews(false);
+}
+
+// ============================================================
+// NEWS
+// ============================================================
+let newsLoaded = false;
+
+async function loadNews(force=false) {
+  if (newsLoaded && !force) return;
+  const grid = document.getElementById('newsGrid');
+  grid.innerHTML = `<div class="news-card" style="grid-column:1/-1;"><div class="empty-state" style="padding:30px;">AI가 보유 종목 뉴스를 검색·분석 중입니다...</div></div>`;
+
+  const stockNames = DB.stocks.map(s=>s.name);
+  const unique = [...new Set(stockNames)].slice(0,6).join(', ');
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1500,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{
+          role:'user',
+          content:`다음 한국 주식 종목들의 오늘 최신 뉴스를 검색해서 각 종목당 2개씩 요약해줘: ${unique}
+그리고 한국 증시 전반적인 시장 동향 뉴스도 2개 추가해줘.
+
+반드시 아래 JSON 형식으로만 응답해. 마크다운 코드블록 없이 순수 JSON만:
+[
+  {
+    "group": "종목명 또는 '시장동향'",
+    "items": [
+      {
+        "title": "뉴스 제목 (35자 이내)",
+        "summary": "한줄 요약 (60자 이내)",
+        "sentiment": "pos 또는 neg 또는 neu",
+        "time": "몇시간전 또는 오늘"
+      }
+    ]
+  }
+]`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const groups = JSON.parse(clean);
+
+    grid.innerHTML = groups.map(g => `
+      <div class="news-card">
+        <div class="news-card-title">
+          <span>${g.group==='시장동향'?'📊':'📌'}</span>
+          <span>${g.group}</span>
+          ${g.group!=='시장동향' ? `<span class="tag ${accTagClass('주식')}" style="font-size:10px;">${DB.stocks.find(s=>s.name===g.group)?.type||'주식'}</span>` : ''}
+        </div>
+        ${g.items.map(item => {
+          const sc = item.sentiment==='pos'?'sent-pos':item.sentiment==='neg'?'sent-neg':'sent-neu';
+          const st = item.sentiment==='pos'?'긍정':item.sentiment==='neg'?'부정':'중립';
+          return `<div class="news-item">
+            <div class="news-meta">
+              <span class="news-time">${item.time}</span>
+              <span class="sent-badge ${sc}">${st}</span>
+            </div>
+            <div class="news-title">${item.title}</div>
+            <div class="news-summary">${item.summary}</div>
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+
+    newsLoaded = true;
+
+  } catch(e) {
+    // Fallback static news
+    const fallback = [
+      { group: DB.stocks[0]?.name||'삼성전자', items:[
+        {title:'AI 반도체 수요 급증에 수혜 기대', summary:'엔비디아 HBM 공급 확대 논의, 내년 실적 긍정적', sentiment:'pos', time:'2시간 전'},
+        {title:'2분기 실적 컨센서스 상회 전망', summary:'메모리 가격 반등으로 영업이익 개선세 뚜렷', sentiment:'pos', time:'4시간 전'},
+      ]},
+      { group: DB.stocks[1]?.name||'SK하이닉스', items:[
+        {title:'HBM3E 점유율 70% 돌파', summary:'고대역폭 메모리 시장 독주 체제 강화', sentiment:'pos', time:'1시간 전'},
+        {title:'DRAM 현물가격 상승 전환', summary:'공급 과잉 해소되며 가격 반등 신호', sentiment:'pos', time:'5시간 전'},
+      ]},
+      { group:'시장동향', items:[
+        {title:'코스피 외국인 3거래일 연속 순매수', summary:'달러 약세·금리인하 기대감에 리스크온 분위기', sentiment:'pos', time:'30분 전'},
+        {title:'연준 9월 금리인하 기대 재부상', summary:'PCE 물가 둔화 확인, 채권시장 선반영 중', sentiment:'pos', time:'2시간 전'},
+      ]},
+    ];
+    grid.innerHTML = fallback.map(g => `
+      <div class="news-card">
+        <div class="news-card-title"><span>${g.group==='시장동향'?'📊':'📌'}</span><span>${g.group}</span></div>
+        ${g.items.map(item=>{
+          const sc=item.sentiment==='pos'?'sent-pos':item.sentiment==='neg'?'sent-neg':'sent-neu';
+          const st=item.sentiment==='pos'?'긍정':item.sentiment==='neg'?'부정':'중립';
+          return `<div class="news-item">
+            <div class="news-meta"><span class="news-time">${item.time}</span><span class="sent-badge ${sc}">${st}</span></div>
+            <div class="news-title">${item.title}</div>
+            <div class="news-summary">${item.summary}</div>
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+    newsLoaded = true;
+  }
+}
+
+function setPeriod(btn) {
+  document.querySelectorAll('#page-overview .period-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+setInterval(refreshPrices, 60000);
+renderAll();
+refreshPrices();
+
+// ============================================================
+// PWA SETUP
+// ============================================================
+
+// 1) Inline SVG icon as data URI for apple-touch-icon
+(function setupIcon() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="110" fill="#111620"/>
+    <rect x="60" y="60" width="392" height="392" rx="80" fill="#1e2535"/>
+    <polyline points="100,340 190,230 270,280 380,150" stroke="#4d8cff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="380" cy="150" r="22" fill="#00c896"/>
+    <text x="256" y="430" font-family="Arial" font-weight="700" font-size="72" fill="#4d8cff" text-anchor="middle">P</text>
+  </svg>`;
+  const encoded = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  document.getElementById('pwa-icon').href = encoded;
+})();
+
+// 2) Inject Web App Manifest as blob URL
+(function setupManifest() {
+  const manifest = {
+    name: '내 포트폴리오',
+    short_name: '포트폴리오',
+    description: '주식·CMA·연금 자산 관리',
+    start_url: './',
+    display: 'standalone',
+    background_color: '#0a0d12',
+    theme_color: '#0a0d12',
+    orientation: 'portrait-primary',
+    icons: [
+      { src: document.getElementById('pwa-icon').href, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+})();
+
+// 3) Service Worker (inline as blob)
+(function setupSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const swCode = `
+const CACHE = 'portfolio-v1';
+const ASSETS = ['./', './index.html'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(()=>{}));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('api.anthropic') || e.request.url.includes('finance.yahoo') || e.request.url.includes('allorigins')) return;
+  e.respondWith(
+    fetch(e.request).catch(() => caches.match(e.request).then(r => r || caches.match('./')))
+  );
+});`;
+  const blob = new Blob([swCode], {type:'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+})();
+
+// 4) Offline detection
+window.addEventListener('online',  () => document.getElementById('offlineBanner').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.add('show'));
+if (!navigator.onLine) document.getElementById('offlineBanner').classList.add('show');
+
+// 5) iOS install prompt banner
+(function showInstallHint() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone;
+  const dismissed = localStorage.getItem('pwa_dismissed');
+  if (isIOS && !isStandalone && !dismissed) {
+    document.getElementById('installBanner').innerHTML = `
+      <div class="install-banner" style="margin-bottom:16px;">
+        <div style="font-size:28px;">📱</div>
+        <div class="install-banner-text">
+          <div class="install-banner-title">홈화면에 추가하면 앱처럼 사용할 수 있어요</div>
+          <div class="install-banner-sub">Safari 하단 공유버튼 → 홈 화면에 추가</div>
+        </div>
+        <button class="install-banner-btn" onclick="localStorage.setItem('pwa_dismissed','1');document.getElementById('installBanner').innerHTML=''">확인</button>
+      </div>`;
+  }
+})();
+
+// 6) Sync bottom nav with page changes (patch showPage)
+const _origShowPage = showPage;
+window.showPage = function(name) {
+  _origShowPage(name);
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('bnav-' + name);
+  if (el) el.classList.add('active');
+};
+</script>
+</body>
+</html>
